@@ -28,6 +28,6 @@ class TransportBoundary(unittest.TestCase):
             code = path.read_text(encoding="utf-8")
             self.assertNotRegex(code,r"\b(fetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|require\(['\x22](?:node:)?https?['\x22]|axios\.)")
             urls = set(re.findall(r"""(?:wss?|https?)://[^'" )]+""",code))
-            self.assertLessEqual(urls,{"ws://127.0.0.1:","https://ollama.com/download/windows"},str(path))
+            self.assertLessEqual(urls,{"ws://127.0.0.1:","https://ollama.com/download/windows","https://practice.taskpilot.invalid/"},str(path))
             if "new WebSocket(" in code: self.assertEqual(path.name,"main.cjs")
 

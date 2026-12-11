@@ -10,6 +10,8 @@ from websockets.asyncio.server import serve
 from . import engine
 
 DATA = Path(os.environ.get("TASKPILOT_DATA", Path.home() / "TaskPilot"))
+from .tasks import Tasks
+TASKS = Tasks()
 TOKEN = secrets.token_urlsafe(32)
 
 
@@ -64,7 +66,7 @@ async def dispatch(op, args, progress):
                 raise ValueError("Download interrupted. Retry to resume.")
         await asyncio.to_thread(pull)
         return {"pulled": name}
-    raise ValueError("Unknown operation.")
+    return await TASKS.call(op, args, roles(), ["practice.taskpilot.invalid"])
 
 
 async def handle(ws):

@@ -2,3 +2,4 @@ websockets>=15,<17
 jsonschema>=4.22,<5
 psutil>=5.9,<8
 
+playwright>=1.50,<2

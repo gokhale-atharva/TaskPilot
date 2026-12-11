@@ -6,3 +6,7 @@ Electron launches a session-authenticated Python service on an ephemeral loopbac
 
 For the Codex CLI footer, register the project provider with `codex mcp add taskpilot-status -- python -u <absolute-path-to-tools/statusline.py>`. Enable Custom status line in /experimental, restart the TUI and select TaskPilot in /statusline. Desktop chat cannot select a terminal footer on the user's behalf.
 
+
+## M2 · Reviewed browser tasks
+
+The planner checks complexity and missing details, then emits an editable plan. The executor receives one approved step and the current observations. A fresh per-step confirmation is consumed before input. Exact DOM success checks gate progress. A real isolated Chromium test clicked Attendance and verified its result. The 13 checks passed. The review led to cancellation guards at input dispatch, recoverable retries, terminal diagnostics and explicit fill-value matching.

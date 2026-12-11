@@ -3,8 +3,10 @@ import {createRoot} from 'react-dom/client';
 import type {Status,Roles,Progress} from './types';
 import './style.css';
 
+import Task from './Task';
 const roleNames={planner:'Planner',vision:'Executor · vision',verifier:'Verifier'};
 function Setup(){
+  const [tab,setTab]=useState("Engine setup");
   const [data,setData]=useState<Status>();
   const [selected,setSelected]=useState<Roles>();
   const [profile,setProfile]=useState('');
@@ -27,9 +29,9 @@ function Setup(){
     catch(e){setError(String(e));}finally{setBusy(false);setProgress(undefined);}
   }
   return <div className="shell"><aside><div className="brand"><span className="symbol" aria-hidden="true">↗</span> TaskPilot</div>
-  <div className="rail-label">WORKSPACE</div><div className="active">Engine setup</div><footer>Local workspace</footer></aside>
-  <main><header><span>Workspace / Engine setup</span><span className="chip"> {data?.online?'Engine connected':'Engine setup'}</span></header>
-  <section className="body"><div className="kicker">LOCAL ENGINE</div><h1>Set up your workspace.</h1><p>Choose the models that will plan, carry out and verify your tasks on this PC.</p>
+  <div className="rail-label">WORKSPACE</div>{['Task desk','Engine setup'].map(t=><button key={t} className={tab===t?'active nav':'nav'} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}<footer>Local workspace</footer></aside>
+  <main><header><span>Workspace / {tab}</span><span className="chip"> {data?.online?'Engine connected':'Engine setup'}</span></header>
+  {tab==='Task desk'?<Task/>:<section className="body"><div className="kicker">LOCAL ENGINE</div><h1>Set up your workspace.</h1><p>Choose the models that will plan, carry out and verify your tasks on this PC.</p>
   <div className="hardware"><div><small>System memory</small><strong>{data?data.hardware.ram+' GiB':'Detecting…'}</strong></div><div><small>Graphics adapter</small><strong>{data?.hardware.gpu||'Detecting…'}</strong></div></div>
   {!!data&&!data.online&&<div className="warning"><strong>Ollama is offline</strong><p>Start Ollama on this PC, then check the connection.</p><button onClick={()=>window.pilot.installer()}>Get Ollama for Windows</button> <button disabled={busy} onClick={refresh}>Check connection</button></div>}
   {data&&selected&&<div className="panel"><h2>Model profile</h2><div className="profiles">{Object.keys(data.profiles).map(p=><button key={p} disabled={busy} aria-pressed={profile===p} onClick={()=>{setProfile(p);setSelected(data.profiles[p]);setNotice('');}}>{p}{data.hardware.recommended===p?' · suggested':''}</button>)}</div>
@@ -37,7 +39,7 @@ function Setup(){
   <button className="primary" disabled={busy||!data.online} onClick={prepare}>{busy?'Preparing models…':'Prepare local models'}</button></div>}
   {progress&&<label>{progress.name} · {progress.status}<progress value={progress.percent||undefined} max="100"/></label>}
   {error&&<div role="alert" className="warning">{error} <button disabled={busy} onClick={refresh}>Retry connection</button></div>}
-  <div role="status">{notice||(!data&&busy?'Checking local engine…':'')}</div></section></main></div>
+  <div role="status">{notice||(!data&&busy?'Checking local engine…':'')}</div></section>}</main></div>
 }
 createRoot(document.getElementById('root')!).render(<Setup/>);
 
