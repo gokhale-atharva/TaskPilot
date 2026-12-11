@@ -1,0 +1,17 @@
+{
+  "Lite": {
+    "planner": "qwen3.5:2b",
+    "vision": "minicpm-v4.6:1b",
+    "verifier": "qwen3.5:0.8b"
+  },
+  "Standard": {
+    "planner": "qwen3.5:4b",
+    "vision": "qwen3-vl:4b",
+    "verifier": "qwen3.5:0.8b"
+  },
+  "Power": {
+    "planner": "qwen3.5:9b",
+    "vision": "qwen3-vl:8b",
+    "verifier": "qwen3.5:2b"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "taskpilot-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Windows task assistant",
+  "author": "TaskPilot",
+  "main": "apps/desktop/main.cjs",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "electron .",
+    "test": "python -m unittest discover -s tests -v"
+  },
+  "dependencies": {
+    "react": "19.2.1",
+    "react-dom": "19.2.1",
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vite": "6.4.3",
+    "electron": "^39.2.6",
+    "electron-builder": "^26.0.12"
+  }
+}
