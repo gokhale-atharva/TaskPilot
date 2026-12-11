@@ -59,10 +59,11 @@ class Tasks:
         self.url=PRACTICE
         self.method="DOM"
         self.screen=[]
+        self.preview=""
 
     def view(self):
         return {"state":self.state,"steps":self.steps,"index":self.index,"log":self.log[-50:],
-                "ticket":self.ticket,"method":self.method,"screen":self.screen,"goal":self.goal}
+                "ticket":self.ticket,"preview":self.preview,"method":self.method,"screen":self.screen,"goal":self.goal}
 
     def guard(self,g):
         if self.generation!=g: raise ValueError("Run interrupted.")
@@ -116,6 +117,7 @@ class Tasks:
                     await self.browser.open(self.url,allowed)
                     self.guard(g)
                     self.screen=await self.browser.observe()
+                    if isinstance(self.browser,Browser):self.preview=await self.browser.preview()
                     self.guard(g)
                 except Exception:
                     if self.generation==g:self.state="review"
@@ -162,6 +164,7 @@ class Tasks:
                             if verified(step,after):break
                         if isinstance(self.browser,Desktop) and not verified(step,after):after=await self.browser.verify_view(step["success"])
                     self.screen=after
+                    if isinstance(self.browser,Browser):self.preview=await self.browser.preview()
                     ok=verified(step,after)
                     if step["action"]=="fill":
                         loc=self.browser.page.get_by_role("textbox",name=step["target"],exact=True)

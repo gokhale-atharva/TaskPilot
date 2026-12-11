@@ -39,7 +39,14 @@ class Browser:
                     return await r.fulfill(content_type="text/html",body=Path(__file__).with_name("practice.html").read_text())
                 if target.scheme != "https" or target.hostname not in self.allowed or target.hostname == "practice.taskpilot.invalid" or target.port not in (None,443) or target.username or target.password:
                     return await r.abort()
-                await r.continue_()
+                response=await r.fetch(max_redirects=0,timeout=10000)
+                if 300<=response.status<400:
+                    await response.dispose()
+                    return await r.abort()
+                try:
+                    await r.fulfill(response=response)
+                finally:
+                    await response.dispose()
             await self.context.route("**/*",route)
             await self.context.route_web_socket("**/*",lambda ws: ws.close())
             self.page = await self.context.new_page()
@@ -75,6 +82,16 @@ class Browser:
             loc=self.page.get_by_role("link",name=label,exact=True)
         guard()
         await loc.click(timeout=2000)
+
+    async def preview(self):
+        import base64
+        if not self.page or self.page.url!=PRACTICE:return ""
+        from playwright.async_api import Error
+        try:
+            shot=await self.page.screenshot(type="png",mask_color="#bec8c7",mask=[self.page.locator("input,textarea,select")],timeout=2500)
+        except Error:
+            return ""
+        return base64.b64encode(shot).decode()
 
     async def close(self):
         try:

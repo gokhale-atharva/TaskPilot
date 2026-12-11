@@ -7,7 +7,7 @@ import sqlite3
 import sys
 from pathlib import Path
 from websockets.asyncio.server import serve
-from . import engine
+from . import engine, library
 
 DATA = Path(os.environ.get("TASKPILOT_DATA", Path.home() / "TaskPilot"))
 from .tasks import Tasks
@@ -19,6 +19,7 @@ def db():
     DATA.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DATA / "taskpilot.sqlite3")
     connection.execute("CREATE TABLE IF NOT EXISTS config (id INTEGER PRIMARY KEY CHECK (id=1), value TEXT NOT NULL)")
+    library.setup(connection)
     return connection
 
 
@@ -66,7 +67,22 @@ async def dispatch(op, args, progress):
                 raise ValueError("Download interrupted. Retry to resume.")
         await asyncio.to_thread(pull)
         return {"pulled": name}
-    return await TASKS.call(op, args, roles(), ["practice.taskpilot.invalid"])
+    with db() as con:
+        config=library.settings(con)
+        if op=="settings":return config
+        if op=="saveSettings":
+            if TASKS.state in {"opening","awaiting","running","paused"}:
+                raise ValueError("Stop the active run before changing allowed locations.")
+            library.save_settings(con,args)
+            return {"saved":True}
+        if op in {"history","recipes"}:return library.entries(con,op)
+    if op=="removeModel":
+        if args.get("confirmed") is not True:raise ValueError("Confirm model removal.")
+        name=engine.model_tag(args["name"])
+        if name in roles().values():raise ValueError("Assign another model to this role before removing it.")
+        await asyncio.to_thread(lambda:list(engine.request("delete",{"model":name})))
+        return {"removed":True}
+    return await TASKS.call(op, args, roles(), config["domains"])
 
 
 async def handle(ws):

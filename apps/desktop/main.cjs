@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, shell, globalShortcut} = require('electron');
+const {app, BrowserWindow, ipcMain, shell, globalShortcut, dialog} = require('electron');
 const {spawn} = require('node:child_process');
 const path = require('node:path');
 const readline = require('node:readline');
@@ -58,6 +58,12 @@ ipcMain.handle('request',async(e,op,args={})=>{
   });
 });
 ipcMain.handle('installer',e=>{trusted(e);return shell.openExternal('https://ollama.com/download/windows');});
+ipcMain.handle('exportFile',async(e,text)=>{
+  trusted(e);
+  if(typeof text!=='string'||text.length>64000)throw new Error('Invalid recipe');
+  const result=await dialog.showSaveDialog(win,{defaultPath:'taskpilot-recipe.json',filters:[{name:'TaskPilot recipe',extensions:['json']}]});
+  if(!result.canceled)await require('node:fs/promises').writeFile(result.filePath,text,{encoding:'utf8',flag:'wx'});
+});
 app.whenReady().then(()=>{
   armed=globalShortcut.register('CommandOrControl+Alt+F12',emergencyStop);
   ready=launch();ready.catch(()=>{});
