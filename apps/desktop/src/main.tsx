@@ -7,6 +7,8 @@ import Task from './Task';
 const roleNames={planner:'Planner',vision:'Executor · vision',verifier:'Verifier'};
 function Setup(){
   const [tab,setTab]=useState("Engine setup");
+  const [epoch,setEpoch]=useState(0);
+  useEffect(()=>window.pilot?.onEmergency(()=>{setEpoch(i=>i+1);setNotice('Stopped. All pending actions were cancelled.');}),[]);
   const [data,setData]=useState<Status>();
   const [selected,setSelected]=useState<Roles>();
   const [profile,setProfile]=useState('');
@@ -30,8 +32,8 @@ function Setup(){
   }
   return <div className="shell"><aside><div className="brand"><span className="symbol" aria-hidden="true">↗</span> TaskPilot</div>
   <div className="rail-label">WORKSPACE</div>{['Task desk','Engine setup'].map(t=><button key={t} className={tab===t?'active nav':'nav'} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}<footer>Local workspace</footer></aside>
-  <main><header><span>Workspace / {tab}</span><span className="chip"> {data?.online?'Engine connected':'Engine setup'}</span></header>
-  {tab==='Task desk'?<Task/>:<section className="body"><div className="kicker">LOCAL ENGINE</div><h1>Set up your workspace.</h1><p>Choose the models that will plan, carry out and verify your tasks on this PC.</p>
+  <main><header><span>Workspace / {tab}</span><span className="chip"> {data?.online?'Engine connected':'Engine setup'}</span><button className="stop" onClick={()=>window.pilot.emergency()}>Stop · Ctrl Alt F12</button></header>
+  {tab==='Task desk'?<Task key={epoch}/>:<section className="body"><div className="kicker">LOCAL ENGINE</div><h1>Set up your workspace.</h1><p>Choose the models that will plan, carry out and verify your tasks on this PC.</p>
   <div className="hardware"><div><small>System memory</small><strong>{data?data.hardware.ram+' GiB':'Detecting…'}</strong></div><div><small>Graphics adapter</small><strong>{data?.hardware.gpu||'Detecting…'}</strong></div></div>
   {!!data&&!data.online&&<div className="warning"><strong>Ollama is offline</strong><p>Start Ollama on this PC, then check the connection.</p><button onClick={()=>window.pilot.installer()}>Get Ollama for Windows</button> <button disabled={busy} onClick={refresh}>Check connection</button></div>}
   {data&&selected&&<div className="panel"><h2>Model profile</h2><div className="profiles">{Object.keys(data.profiles).map(p=><button key={p} disabled={busy} aria-pressed={profile===p} onClick={()=>{setProfile(p);setSelected(data.profiles[p]);setNotice('');}}>{p}{data.hardware.recommended===p?' · suggested':''}</button>)}</div>

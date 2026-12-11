@@ -91,6 +91,8 @@ async def handle(ws):
 
 
 async def main():
+    from .job import own_job
+    process_job=own_job()
     async with serve(handle, "127.0.0.1", 0, origins=[None], max_size=2**20, compression=None) as server:
         print(json.dumps({"port":server.sockets[0].getsockname()[1], "token":TOKEN}), flush=True)
         await asyncio.Future()

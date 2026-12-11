@@ -30,7 +30,8 @@ export default function Task(){
  <button onClick={()=>setSteps(steps.filter((_,j)=>j!==i))}>Delete step</button></fieldset>)}
  <button className="primary" disabled={!!busy||!steps.length} onClick={()=>invoke('approve',{steps})}>Approve plan</button> <button onClick={()=>invoke('stop')}>Discard</button></>:
  <><p>Describe the goal and the result you want to see.</p><div className="panel"><label>Task description<textarea rows={4} value={goal} placeholder="Open Attendance in the practice desk." onChange={e=>{setGoal(e.target.value);setChecked(false);setQuestion('');setAnswer('');}}/></label>
- <label>Starting page<input type="url" value={url} onChange={e=>{setUrl(e.target.value);setChecked(false);}}/></label>
+ <label>Workspace<select value={url==="desktop:practice"?"desktop":"browser"} onChange={e=>{setUrl(e.target.value==="desktop"?"desktop:practice":"https://practice.taskpilot.invalid/");setChecked(false);}}><option value="browser">Isolated browser</option><option value="desktop">Native practice desk</option></select></label>
+ <label>Starting location<input value={url} onChange={e=>{setUrl(e.target.value);setChecked(false);}}/></label>
  {question&&<label>{question}<input value={answer} onChange={e=>setAnswer(e.target.value)}/></label>}
  {complex&&<p>This looks complex. Add a screen recording for better accuracy.</p>}
  <button className="primary" disabled={!!busy||!goal.trim()||Boolean(checked&&question&&!answer.trim())} onClick={()=>invoke(checked?'plan':'assess',{goal:goal+(answer?'\n'+question+' '+answer:''),url})}>{checked?'Create plan':'Check task'}</button></div></>}

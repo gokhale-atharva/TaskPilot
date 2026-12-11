@@ -6,7 +6,7 @@
   "author": "TaskPilot",
   "main": "apps/desktop/main.cjs",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "node tools/build-native.cjs && tsc --noEmit && vite build",
     "start": "electron .",
     "test": "python -m unittest discover -s tests -v"
   },

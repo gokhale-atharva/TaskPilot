@@ -10,3 +10,7 @@ For the Codex CLI footer, register the project provider with `codex mcp add task
 ## M2 · Reviewed browser tasks
 
 The planner checks complexity and missing details, then emits an editable plan. The executor receives one approved step and the current observations. A fresh per-step confirmation is consumed before input. Exact DOM success checks gate progress. A real isolated Chromium test clicked Attendance and verified its result. The 13 checks passed. The review led to cancellation guards at input dispatch, recoverable retries, terminal diagnostics and explicit fill-value matching.
+
+## M3 · Native practice desk and emergency stop
+
+UI Automation opened Library in a compiled Windows Forms practice window and verified the new status. The fixture uses process ownership, a Windows kill-on-close Job, OCR of the owned client area, numbered marks and exact control checks. A small local Qwen model also returned a valid structured target. Sixteen automated checks passed. The review led to process-tree cleanup, waiting for postconditions and fresh OCR verification. Global hotkey OS delivery still needs an interactive desktop check.

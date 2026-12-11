@@ -4,6 +4,7 @@ import hashlib
 import json
 import secrets
 from . import engine
+from .desktop import Desktop, NATIVE
 from .browser import Browser, PRACTICE, PRIVATE, RULE
 
 def obj(properties):
@@ -96,9 +97,10 @@ class Tasks:
                 if not goal:raise ValueError("Describe the task first.")
                 if not roles:raise ValueError("Prepare local models in Engine setup first.")
                 data={"goal":goal,"practice_controls":PRACTICE_LABELS if args.get("url",PRACTICE)==PRACTICE else []}
+                if args.get("url")==NATIVE:data["practice_controls"]=PRACTICE_LABELS[2:]
                 if op=="assess":
                     return await asyncio.to_thread(engine.structured,roles["planner"],INSTRUCTION+" Rate complexity. Ask one short question only if an essential value is missing; otherwise use an empty question.",data,ASSESS)
-                result=await asyncio.to_thread(engine.structured,roles["planner"],INSTRUCTION+PLAN_RULES,data,PLAN)
+                result=await asyncio.to_thread(engine.structured,roles["planner"],INSTRUCTION+PLAN_RULES+(" Native desk supports only click and observe for the listed collections." if args.get("url")==NATIVE else ""),data,PLAN)
                 self.guard(g)
                 steps=validate_steps(result["steps"])
                 self.reset()
@@ -107,6 +109,8 @@ class Tasks:
             elif op=="approve":
                 if self.state!="review":raise ValueError("Create a plan first.")
                 self.steps=validate_steps(args["steps"])
+                self.browser=Desktop() if self.url==NATIVE else Browser()
+                self.method="Accessibility" if self.url==NATIVE else "DOM"
                 self.state="opening"
                 try:
                     await self.browser.open(self.url,allowed)
@@ -133,7 +137,8 @@ class Tasks:
                 self.state="running"
                 step=self.steps[self.index]
                 try:
-                    before=await self.browser.observe()
+                    before=await self.browser.ground(step,roles["vision"]) if isinstance(self.browser,Desktop) else await self.browser.observe()
+                    self.method=getattr(self.browser,"method","DOM")
                     pick=await asyncio.to_thread(engine.structured,roles["vision"],INSTRUCTION+" Identify the approved target by exact visible label. Return an empty target if absent.",{"step":step,"controls":before},PICK)
                     self.guard(g)
                     if pick["target"]!=step["target"]:raise ValueError("Target differs from approved plan.")
@@ -149,6 +154,13 @@ class Tasks:
                         self.pending=None
                     self.guard(g)
                     after=await self.browser.observe()
+                    if step["action"]!="fill" and not verified(step,after):
+                        for _ in range(5):
+                            await asyncio.sleep(.15)
+                            self.guard(g)
+                            after=await self.browser.observe()
+                            if verified(step,after):break
+                        if isinstance(self.browser,Desktop) and not verified(step,after):after=await self.browser.verify_view(step["success"])
                     self.screen=after
                     ok=verified(step,after)
                     if step["action"]=="fill":
@@ -158,7 +170,7 @@ class Tasks:
                     self.guard(g)
                     self.index+=1
                     self.retries=0
-                    self.log.append(f"Step {self.index} verified from the DOM.")
+                    self.log.append(f"Step {self.index} verified using {self.method}.")
                     self.state="done" if self.index==len(self.steps) else "awaiting"
                     if self.state=="done":await self.browser.close()
                     else:self.ticket=secrets.token_urlsafe(18)

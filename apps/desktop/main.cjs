@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, shell} = require('electron');
+const {app, BrowserWindow, ipcMain, shell, globalShortcut} = require('electron');
 const {spawn} = require('node:child_process');
 const path = require('node:path');
 const readline = require('node:readline');
@@ -7,7 +7,14 @@ const WebSocket = require('ws');
 const root = path.resolve(__dirname, '../..');
 const page = pathToFileURL(path.join(root,'dist','index.html')).href;
 let child, win;
-let ready;
+let ready, armed=false;
+let epoch=0;
+function emergencyStop(){
+  epoch++;child?.kill();
+  ready=launch();ready.catch(()=>{});
+  if(win&&!win.isDestroyed())win.webContents.send("emergency");
+}
+ipcMain.handle("emergency",e=>{trusted(e);emergencyStop();});
 function launch() {
   return new Promise((resolve,reject) => {
     let settled = false;
@@ -30,7 +37,10 @@ function trusted(e) {
 }
 ipcMain.handle('request',async(e,op,args={})=>{
   trusted(e);
+  const expected=epoch;
   const address=await ready;
+  if(expected!==epoch)throw new Error("Run stopped");
+  if(!armed&&["approve","step","resume"].includes(op))throw new Error("Global stop is unavailable. Close conflicting shortcuts and restart TaskPilot.");
   return new Promise((resolve,reject)=>{
     const socket=new WebSocket('ws://127.0.0.1:'+address.port,{perMessageDeflate:false});
     const timeout=setTimeout(()=>socket.terminate(), 12*60*1000);
@@ -49,6 +59,7 @@ ipcMain.handle('request',async(e,op,args={})=>{
 });
 ipcMain.handle('installer',e=>{trusted(e);return shell.openExternal('https://ollama.com/download/windows');});
 app.whenReady().then(()=>{
+  armed=globalShortcut.register('CommandOrControl+Alt+F12',emergencyStop);
   ready=launch();ready.catch(()=>{});
   win=new BrowserWindow({width:1220,height:840,minWidth:900,minHeight:650,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
@@ -56,5 +67,5 @@ app.whenReady().then(()=>{
   win.removeMenu();win.loadFile(path.join(root,'dist','index.html'));
 });
 app.on('window-all-closed',()=>app.quit());
-app.on('will-quit',()=>child?.kill());
+app.on('will-quit',()=>{globalShortcut.unregisterAll();child?.kill();});
 

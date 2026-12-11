@@ -3,3 +3,7 @@ jsonschema>=4.22,<5
 psutil>=5.9,<8
 
 playwright>=1.50,<2
+pywinauto>=0.6.9,<0.7; sys_platform=="win32"
+Pillow>=10,<14
+rapidocr-onnxruntime>=1.2.3,<2
+opencv-python>=4.9,<6
